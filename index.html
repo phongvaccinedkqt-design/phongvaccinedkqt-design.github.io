@@ -24,12 +24,14 @@ input[type=text]{display:block;width:100%;box-sizing:border-box;border:1px solid
 button{border:0;border-radius:10px;padding:11px 18px;font-size:17px;background:#1d7a4f;color:#fff}
 button.rong{display:block;width:100%;padding:15px;margin-top:10px}
 #bao{font-weight:600;margin:8px 0;min-height:20px}
+.muc.khoa{background:linear-gradient(to top right,#eee calc(50% - 1.5px),#999 50%,#eee calc(50% + 1.5px));color:#999}
+.muc.khoa .hang{visibility:hidden}
 </style></head><body>
 <h1 id="tieude">Chấm công</h1><div class="phu" id="ngay"></div>
 <div id="bao">Đang tải…</div><div id="ds"></div>
 <script>
 var API='https://script.google.com/macros/s/AKfycbz7ZG1IcL81NasGFqv80vuVHfdL1qo6XQis-NPKzHyZY1-jSLtO11OvN08K7XLhVBanqQ/exec';
-var dl=null,may=null,moNgan=false;
+var dl=null,may=null,moNgan=false,KHONG_CUNG=[[2],[3,2],[0,1],[1]];
 try{may=localStorage.getItem('may')}catch(e){}
 if(!may){var so=new Uint32Array(4);crypto.getRandomValues(so);may=Array.prototype.map.call(so,function(x){return ('0000000'+x.toString(16)).slice(-8)}).join('');try{localStorage.setItem('may',may)}catch(e){}}
 function tao(the,lop,chu){var e=document.createElement(the);if(lop)e.className=lop;if(chu)e.textContent=chu;return e}
@@ -54,7 +56,9 @@ function ve(){
 }
 function muc(i){
  var m=dl.moc[i],r=dl.daCham.filter(function(x){return x.moc===i})[0];
- var the=tao('div',r&&r.da?'muc da':'muc'),dau=tao('div','dau',m.ten+' '),hang=tao('div','hang');
+ // Mỗi ngày 1 lượt vào + 1 lượt ra: ô không còn tích được thì gạch chéo.
+ var khoa=!(r&&r.da)&&dl.daCham.some(function(x){return x.da&&KHONG_CUNG[i].indexOf(x.moc)>=0});
+ var the=tao('div',khoa?'muc khoa':r&&r.da?'muc da':'muc'),dau=tao('div','dau',m.ten+' '),hang=tao('div','hang');
  dau.appendChild(tao('span','',m.chuan));
  var nhan=tao('label'),tich=tao('input'),gio=tao('input'),luu=tao('button','','Lưu');
  tich.type='checkbox';tich.checked=!!(r&&r.da);gio.type='time';gio.value=r?r.gio:'';
