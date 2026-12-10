@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d7a4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Chấm công</title>
+<style>
+body{font-family:system-ui,Arial,sans-serif;margin:0 auto;max-width:520px;padding:16px;background:#f2f6f4;color:#14251c}
+h1{font-size:20px;margin:0 0 4px} .phu{color:#567;margin-bottom:10px}
+.nhom{background:#fff;border-radius:14px;margin:10px 0;box-shadow:0 1px 3px #0003;overflow:hidden}
+.muc{padding:12px 14px} .muc+.muc{border-top:1px solid #dde5e0}
+.muc.da{background:#e3f1e8}
+details{margin-top:22px} summary{font-size:17px;color:#456;padding:10px 2px;cursor:pointer}
+.dau{font-size:18px;font-weight:600;margin-bottom:8px} .dau span{font-weight:400;color:#678;font-size:14px}
+.hang{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+label{display:flex;align-items:center;gap:8px;font-size:17px;flex:1}
+input[type=checkbox]{width:26px;height:26px}
+input[type=time]{font-size:18px;padding:8px;border:1px solid #bcd;border-radius:10px;width:120px}
+input[type=text]{display:block;width:100%;box-sizing:border-box;border:1px solid #bcd;border-radius:14px;padding:16px;font-size:19px}
+button{border:0;border-radius:10px;padding:11px 18px;font-size:17px;background:#1d7a4f;color:#fff}
+button.rong{display:block;width:100%;padding:15px;margin-top:10px}
+#bao{font-weight:600;margin:8px 0;min-height:20px}
+</style></head><body>
+<h1 id="tieude">Chấm công</h1><div class="phu" id="ngay"></div>
+<div id="bao">Đang tải…</div><div id="ds"></div>
+<script>
+var API='https://script.google.com/macros/s/AKfycbz7ZG1IcL81NasGFqv80vuVHfdL1qo6XQis-NPKzHyZY1-jSLtO11OvN08K7XLhVBanqQ/exec';
+var dl=null,may=null,moNgan=false;
+try{may=localStorage.getItem('may')}catch(e){}
+if(!may){var so=new Uint32Array(4);crypto.getRandomValues(so);may=Array.prototype.map.call(so,function(x){return ('0000000'+x.toString(16)).slice(-8)}).join('');try{localStorage.setItem('may',may)}catch(e){}}
+function tao(the,lop,chu){var e=document.createElement(the);if(lop)e.className=lop;if(chu)e.textContent=chu;return e}
+function bao(t){document.getElementById('bao').textContent=t||''}
+function ve(){
+ var ds=document.getElementById('ds');ds.innerHTML='';
+ document.getElementById('ngay').textContent=dl.ngay;
+ if(!dl.toi){document.getElementById('tieude').textContent='Đăng nhập';
+  var o=tao('input');o.type='text';o.placeholder='Gõ tên: Linh, Thủybs, Thủydd…';o.autocomplete='off';ds.appendChild(o);
+  var b=tao('button','rong','Đăng nhập');
+  b.onclick=function(){var t=o.value.trim();if(!t)return;if(!confirm('Đăng nhập tên: '+t+'?\nĐiện thoại này sẽ KHÓA với tên đó, không đổi được.'))return;bao('Đang đăng nhập…');goi({dt:'vao',ten:t})};
+  o.onkeydown=function(e){if(e.key==='Enter')b.onclick()};ds.appendChild(b);return}
+ document.getElementById('tieude').textContent=dl.toi;
+ // Vào sáng + ra chiều thành 1 nhóm phía trên; ra trưa + vào chiều (ít dùng) trong ngăn dưới.
+ var tren=tao('div','nhom'),ngan=tao('details'),duoi=tao('div','nhom');
+ tren.appendChild(muc(0));tren.appendChild(muc(3));ds.appendChild(tren);
+ ngan.appendChild(tao('summary','','Buổi trưa (ra trưa, vào chiều)'));
+ duoi.appendChild(muc(1));duoi.appendChild(muc(2));ngan.appendChild(duoi);
+ ngan.open=moNgan||dl.daCham.some(function(x){return x.moc===1||x.moc===2});
+ ngan.ontoggle=function(){moNgan=ngan.open};
+ ds.appendChild(ngan);
+}
+function muc(i){
+ var m=dl.moc[i],r=dl.daCham.filter(function(x){return x.moc===i})[0];
+ var the=tao('div',r&&r.da?'muc da':'muc'),dau=tao('div','dau',m.ten+' '),hang=tao('div','hang');
+ dau.appendChild(tao('span','',m.chuan));
+ var nhan=tao('label'),tich=tao('input'),gio=tao('input'),luu=tao('button','','Lưu');
+ tich.type='checkbox';tich.checked=!!(r&&r.da);gio.type='time';gio.value=r?r.gio:'';
+ nhan.appendChild(tich);nhan.appendChild(document.createTextNode('Đã chấm'));
+ tich.onchange=function(){if(!tich.checked)gio.value=''};
+ gio.oninput=function(){if(gio.value)tich.checked=true};
+ luu.onclick=function(){bao('Đang lưu…');goi({dt:'cham',moc:i,da:tich.checked,gio:gio.value})};
+ hang.appendChild(nhan);hang.appendChild(gio);hang.appendChild(luu);
+ the.appendChild(dau);the.appendChild(hang);return the;
+}
+// Gọi Google KHÔNG kèm tài khoản trên điện thoại (tránh lỗi "không thể mở tệp" khi máy đăng nhập nhiều tài khoản).
+function goi(y){y.may=may;
+ fetch(API,{method:'POST',body:JSON.stringify(y),credentials:'omit',cache:'no-store'})
+ .then(function(r){if(!r.ok)throw 0;return r.json()})
+ .then(function(j){dl=j;bao(j.thongBao);ve()})
+ .catch(function(){bao('⚠️ CHƯA lưu được (mất mạng hoặc Google lỗi). Hãy thử lại.')})}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)goi({dt:'tt'})});
+goi({dt:'tt'});
+</script></body></html>
