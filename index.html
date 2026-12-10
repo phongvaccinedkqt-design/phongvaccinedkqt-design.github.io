@@ -31,6 +31,7 @@ button.rong{display:block;width:100%;padding:15px;margin-top:10px}
 <div id="bao">Đang tải…</div><div id="ds"></div>
 <script>
 var API='https://script.google.com/macros/s/AKfycbz7ZG1IcL81NasGFqv80vuVHfdL1qo6XQis-NPKzHyZY1-jSLtO11OvN08K7XLhVBanqQ/exec';
+var KHOA_CONG='BCJ6KSpAJpwbip9UoTKKHbedT9JpEUWgvcYmThY4ytIYKSEl38u585HMKBHqy3OtF0qL_Lk_KrU5lqJHvM6U51M';
 var dl=null,may=null,moNgan=false,KHONG_CUNG=[[2],[3,2],[0,1],[1]];
 try{may=localStorage.getItem('may')}catch(e){}
 if(!may){var so=new Uint32Array(4);crypto.getRandomValues(so);may=Array.prototype.map.call(so,function(x){return ('0000000'+x.toString(16)).slice(-8)}).join('');try{localStorage.setItem('may',may)}catch(e){}}
@@ -53,6 +54,21 @@ function ve(){
  ngan.open=moNgan||dl.daCham.some(function(x){return x.moc===1||x.moc===2});
  ngan.ontoggle=function(){moNgan=ngan.open};
  ds.appendChild(ngan);
+ var nut=tao('button','rong',window.Notification&&Notification.permission==='granted'?'🔔 Thử chuông thông báo':'🔔 Bật thông báo nhắc chấm công');
+ nut.onclick=batThongBao;ds.appendChild(nut);
+}
+// Nhắc chấm công: xin phép thông báo rồi gửi địa chỉ nhận lên Google (kèm 1 thông báo thử).
+function batThongBao(){
+ if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window)){bao('Chưa nhận được thông báo ở đây. iPhone: mở bằng biểu tượng ngoài màn hình chính.');return}
+ Notification.requestPermission().then(function(q){
+  if(q!=='granted'){bao('Chưa được phép. Vào Cài đặt điện thoại bật Thông báo cho trang này.');return}
+  bao('Đang bật thông báo…');
+  var s=atob(KHOA_CONG.replace(/-/g,'+').replace(/_/g,'/')+'=='.slice((KHOA_CONG.length+2)%4)),k=new Uint8Array(s.length);
+  for(var i=0;i<s.length;i++)k[i]=s.charCodeAt(i);
+  return navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(r){
+   return r.pushManager.getSubscription().then(function(d){return d||r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})})
+  }).then(function(d){goi({dt:'push',ep:d.endpoint,thu:true})})
+ }).catch(function(e){bao('⚠️ Không bật được thông báo: '+e.message)});
 }
 function muc(i){
  var m=dl.moc[i],r=dl.daCham.filter(function(x){return x.moc===i})[0];
