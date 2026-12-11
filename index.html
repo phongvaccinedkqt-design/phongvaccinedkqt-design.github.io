@@ -31,7 +31,8 @@ button.rong{display:block;width:100%;padding:15px;margin-top:10px}
 .nguoi button.chon{border-color:#1d7a4f;background:#e3f1e8;font-weight:700}
 .nguoi small{display:block;font-weight:400;color:#678;font-size:13px}
 .dangghi{font-size:19px;font-weight:700;margin:14px 0 0}
-.uq{background:#fff;border-radius:14px;padding:6px 14px} .uq label{padding:10px 0}
+.uq{background:#fff;border-radius:14px;padding:6px 14px} .uq label{padding:8px 0;justify-content:space-between}
+select{font-size:16px;padding:8px;border:1px solid #bcd;border-radius:10px;background:#fff}
 </style></head><body>
 <h1 id="tieude">Chấm công</h1><div class="phu" id="ngay"></div>
 <div id="bao">Đang tải…</div><div id="ds"></div>
@@ -55,15 +56,19 @@ function ve(){
  // Chỉ BS Thái và người được ủy quyền vào được; họ chọn người rồi ghi hộ.
  if(dl.bikhoa){ds.appendChild(tao('p','','🔒 Tài khoản này đang khóa. Khi BS Thái ủy quyền thì bấm Thử lại.'));
   var tl=tao('button','rong','Thử lại');tl.onclick=function(){bao('Đang tải…');goi({dt:'tt'})};ds.appendChild(tl);return}
- if(!dl.nv)return;
- if(!dl.nv.some(function(n){return n.ten===chon}))chon=dl.toi;
- var luoi=tao('div','nguoi');
- dl.nv.forEach(function(n){
-  var o=tao('button',n.ten===chon?'chon':'',n.ten),co=function(a,b){return n.daCham.some(function(x){return x.da&&(x.moc===a||x.moc===b)})};
-  o.appendChild(tao('small','','Vào '+(co(0,2)?'✅':'—')+'  Ra '+(co(1,3)?'✅':'—')));
-  o.onclick=function(){chon=n.ten;moNgan=false;bao('');ve()};luoi.appendChild(o)});
- ds.appendChild(luoi);
- ds.appendChild(tao('div','dangghi','Đang ghi cho: '+chon));
+ // Quyền "chỉ tự chấm": chỉ có ô của mình, không có ô giờ.
+ if(dl.chiMinh)chon=dl.toi;
+ else{
+  if(!dl.nv)return;
+  if(!dl.nv.some(function(n){return n.ten===chon}))chon=dl.toi;
+  var luoi=tao('div','nguoi');
+  dl.nv.forEach(function(n){
+   var o=tao('button',n.ten===chon?'chon':'',n.ten),co=function(a,b){return n.daCham.some(function(x){return x.da&&(x.moc===a||x.moc===b)})};
+   o.appendChild(tao('small','','Vào '+(co(0,2)?'✅':'—')+'  Ra '+(co(1,3)?'✅':'—')));
+   o.onclick=function(){chon=n.ten;moNgan=false;bao('');ve()};luoi.appendChild(o)});
+  ds.appendChild(luoi);
+  ds.appendChild(tao('div','dangghi','Đang ghi cho: '+chon));
+ }
  // Vào sáng + ra chiều thành 1 nhóm phía trên; ra trưa + vào chiều (ít dùng) trong ngăn dưới.
  var tren=tao('div','nhom'),ngan=tao('details'),duoi=tao('div','nhom');
  tren.appendChild(muc(0));tren.appendChild(muc(3));ds.appendChild(tren);
@@ -76,15 +81,17 @@ function ve(){
  nut.onclick=batThongBao;ds.appendChild(nut);
  if(dl.uyQuyen){
   var uq=tao('details'),hop=tao('div','uq');uq.open=moUq;uq.ontoggle=function(){moUq=uq.open};
-  uq.appendChild(tao('summary','','🔑 Ủy quyền (người được tích có quyền như BS Thái)'));
+  uq.appendChild(tao('summary','','🔑 Ủy quyền'));
   dl.uyQuyen.forEach(function(n){
-   var nh=tao('label'),t=tao('input');t.type='checkbox';t.checked=n.co;
-   t.onchange=function(){bao('Đang lưu…');goi({dt:'uyquyen',ten:n.ten,co:t.checked})};
-   nh.appendChild(t);nh.appendChild(document.createTextNode(n.ten));hop.appendChild(nh)});
+   var nh=tao('label'),t=tao('select');
+   ['Khóa','Chỉ tự chấm vào ra','Như BS Thái'].forEach(function(chu,i){var o=tao('option','',chu);o.value=i;t.appendChild(o)});
+   t.value=n.muc;
+   t.onchange=function(){bao('Đang lưu…');goi({dt:'uyquyen',ten:n.ten,muc:Number(t.value)})};
+   nh.appendChild(document.createTextNode(n.ten));nh.appendChild(t);hop.appendChild(nh)});
   uq.appendChild(hop);ds.appendChild(uq);
  }
 }
-function daCuaChon(){var n=dl.nv.filter(function(x){return x.ten===chon})[0];return n?n.daCham:[]}
+function daCuaChon(){if(dl.chiMinh)return dl.daCham;var n=dl.nv.filter(function(x){return x.ten===chon})[0];return n?n.daCham:[]}
 // Nhắc chấm công: xin phép thông báo rồi gửi địa chỉ nhận lên Google (kèm 1 thông báo thử).
 function batThongBao(){
  if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window)){bao('Chưa nhận được thông báo ở đây. iPhone: mở bằng biểu tượng ngoài màn hình chính.');return}
@@ -110,7 +117,7 @@ function muc(i){
  tich.onchange=function(){if(!tich.checked)gio.value=''};
  gio.oninput=function(){if(gio.value)tich.checked=true};
  luu.onclick=function(){bao('Đang lưu…');goi({dt:'cham',ten:cho,moc:i,da:tich.checked,gio:gio.value})};
- hang.appendChild(nhan);hang.appendChild(gio);hang.appendChild(luu);
+ hang.appendChild(nhan);if(!dl.chiMinh)hang.appendChild(gio);hang.appendChild(luu);
  the.appendChild(dau);the.appendChild(hang);return the;
 }
 // Gọi Google KHÔNG kèm tài khoản trên điện thoại (tránh lỗi "không thể mở tệp" khi máy đăng nhập nhiều tài khoản).
