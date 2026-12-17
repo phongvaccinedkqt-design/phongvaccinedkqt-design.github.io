@@ -84,7 +84,7 @@ function ve(){
   uq.appendChild(tao('summary','','🔑 Ủy quyền'));
   dl.uyQuyen.forEach(function(n){
    var nh=tao('label'),t=tao('select');
-   [['Khóa',0],['Chỉ tự chấm vào ra',1],['Điều dưỡng (Thủy, Phương, Linh, Yến)',3],['Tất cả',2]].forEach(function(c){var o=tao('option','',c[0]);o.value=c[1];t.appendChild(o)});
+   [['Khóa',0],['Chỉ tự chấm vào ra',1],['Điều dưỡng',3],['Tất cả',2]].forEach(function(c){var o=tao('option','',c[0]);o.value=c[1];t.appendChild(o)});
    t.value=n.muc;
    t.onchange=function(){bao('Đang lưu…');goi({dt:'uyquyen',ten:n.ten,muc:Number(t.value)})};
    nh.appendChild(tao('span','',n.ten));nh.appendChild(t);hop.appendChild(nh)});
