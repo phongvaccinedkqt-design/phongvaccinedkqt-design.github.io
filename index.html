@@ -60,7 +60,7 @@ function ve(){
  if(dl.chiMinh)chon=dl.toi;
  else{
   if(!dl.nv)return;
-  if(!dl.nv.some(function(n){return n.ten===chon}))chon=dl.toi;
+  if(!dl.nv.some(function(n){return n.ten===chon}))chon=dl.nv.some(function(n){return n.ten===dl.toi})?dl.toi:dl.nv[0].ten;
   var luoi=tao('div','nguoi');
   dl.nv.forEach(function(n){
    var o=tao('button',n.ten===chon?'chon':'',n.ten),co=function(a,b){return n.daCham.some(function(x){return x.da&&(x.moc===a||x.moc===b)})};
@@ -84,7 +84,7 @@ function ve(){
   uq.appendChild(tao('summary','','🔑 Ủy quyền'));
   dl.uyQuyen.forEach(function(n){
    var nh=tao('label'),t=tao('select');
-   ['Khóa','Chỉ tự chấm vào ra','Như BS Thái'].forEach(function(chu,i){var o=tao('option','',chu);o.value=i;t.appendChild(o)});
+   [['Khóa',0],['Chỉ tự chấm vào ra',1],['Điều dưỡng (Thủy, Phương, Linh, Yến)',3],['Như BS Thái',2]].forEach(function(c){var o=tao('option','',c[0]);o.value=c[1];t.appendChild(o)});
    t.value=n.muc;
    t.onchange=function(){bao('Đang lưu…');goi({dt:'uyquyen',ten:n.ten,muc:Number(t.value)})};
    nh.appendChild(document.createTextNode(n.ten));nh.appendChild(t);hop.appendChild(nh)});
@@ -117,7 +117,7 @@ function muc(i){
  tich.onchange=function(){if(!tich.checked)gio.value=''};
  gio.oninput=function(){if(gio.value)tich.checked=true};
  luu.onclick=function(){bao('Đang lưu…');goi({dt:'cham',ten:cho,moc:i,da:tich.checked,gio:gio.value})};
- hang.appendChild(nhan);if(!dl.chiMinh)hang.appendChild(gio);hang.appendChild(luu);
+ hang.appendChild(nhan);if(!dl.khongGio)hang.appendChild(gio);hang.appendChild(luu);
  the.appendChild(dau);the.appendChild(hang);return the;
 }
 // Gọi Google KHÔNG kèm tài khoản trên điện thoại (tránh lỗi "không thể mở tệp" khi máy đăng nhập nhiều tài khoản).
