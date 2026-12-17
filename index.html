@@ -31,7 +31,7 @@ button.rong{display:block;width:100%;padding:15px;margin-top:10px}
 .nguoi button.chon{border-color:#1d7a4f;background:#e3f1e8;font-weight:700}
 .nguoi small{display:block;font-weight:400;color:#678;font-size:13px}
 .dangghi{font-size:19px;font-weight:700;margin:14px 0 0}
-.uq{background:#fff;border-radius:14px;padding:6px 14px} .uq label{padding:8px 0;justify-content:space-between}
+.uq{background:#fff;border-radius:14px;padding:6px 14px} .uq label{padding:8px 0;display:flex;align-items:center;gap:10px} .uq label span{flex:0 0 6.5em} .uq select{flex:1;min-width:0;width:100%}
 select{font-size:16px;padding:8px;border:1px solid #bcd;border-radius:10px;background:#fff}
 </style></head><body>
 <h1 id="tieude">Chấm công</h1><div class="phu" id="ngay"></div>
@@ -84,10 +84,10 @@ function ve(){
   uq.appendChild(tao('summary','','🔑 Ủy quyền'));
   dl.uyQuyen.forEach(function(n){
    var nh=tao('label'),t=tao('select');
-   [['Khóa',0],['Chỉ tự chấm vào ra',1],['Điều dưỡng (Thủy, Phương, Linh, Yến)',3],['Như BS Thái',2]].forEach(function(c){var o=tao('option','',c[0]);o.value=c[1];t.appendChild(o)});
+   [['Khóa',0],['Chỉ tự chấm vào ra',1],['Điều dưỡng (Thủy, Phương, Linh, Yến)',3],['Tất cả',2]].forEach(function(c){var o=tao('option','',c[0]);o.value=c[1];t.appendChild(o)});
    t.value=n.muc;
    t.onchange=function(){bao('Đang lưu…');goi({dt:'uyquyen',ten:n.ten,muc:Number(t.value)})};
-   nh.appendChild(document.createTextNode(n.ten));nh.appendChild(t);hop.appendChild(nh)});
+   nh.appendChild(tao('span','',n.ten));nh.appendChild(t);hop.appendChild(nh)});
   uq.appendChild(hop);ds.appendChild(uq);
  }
 }
