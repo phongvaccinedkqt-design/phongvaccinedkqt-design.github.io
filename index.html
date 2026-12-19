@@ -42,6 +42,8 @@ var KHOA_CONG='BCJ6KSpAJpwbip9UoTKKHbedT9JpEUWgvcYmThY4ytIYKSEl38u585HMKBHqy3OtF
 var dl=null,may=null,moNgan=false,moUq=false,chon='',KHONG_CUNG=[[2],[3,2],[0,1],[1]];
 try{may=localStorage.getItem('may')}catch(e){}
 if(!may){var so=new Uint32Array(4);crypto.getRandomValues(so);may=Array.prototype.map.call(so,function(x){return ('0000000'+x.toString(16)).slice(-8)}).join('');try{localStorage.setItem('may',may)}catch(e){}}
+// Cho phần chạy nền của thông báo (sw.js) biết mã máy để ghi chấm công ngay từ nút trên thông báo.
+try{if('caches' in window)caches.open('cc').then(function(c){return c.put('may',new Response(may))})}catch(e){}
 function tao(the,lop,chu){var e=document.createElement(the);if(lop)e.className=lop;if(chu)e.textContent=chu;return e}
 function bao(t){document.getElementById('bao').textContent=t||''}
 function ve(){
