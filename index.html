@@ -79,9 +79,10 @@ function ve(){
  ngan.open=moNgan||daCuaChon().some(function(x){return x.moc===1||x.moc===2});
  ngan.ontoggle=function(){moNgan=ngan.open};
  ds.appendChild(ngan);
- var nut=tao('button','rong',window.Notification&&Notification.permission==='granted'?'🔔 Thử chuông thông báo':'🔔 Bật thông báo nhắc chấm công');
- nut.onclick=batThongBao;ds.appendChild(nut);
- if(dl.uyQuyen){
+  // [19/12 Sếp] đã bật thông báo rồi thì ẩn nút (không còn nút 'Thử chuông')
+ if(!(window.Notification&&Notification.permission==='granted')){var nut=tao('button','rong','🔔 Bật thông báo nhắc chấm công');
+ nut.onclick=batThongBao;ds.appendChild(nut)}
+if(dl.uyQuyen){
   var uq=tao('details'),hop=tao('div','uq');uq.open=moUq;uq.ontoggle=function(){moUq=uq.open};
   uq.appendChild(tao('summary','','🔑 Ủy quyền'));
   dl.uyQuyen.forEach(function(n){
