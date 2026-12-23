@@ -39,7 +39,7 @@ select{font-size:16px;padding:8px;border:1px solid #bcd;border-radius:10px;backg
 <script>
 var API='https://script.google.com/macros/s/AKfycbz7ZG1IcL81NasGFqv80vuVHfdL1qo6XQis-NPKzHyZY1-jSLtO11OvN08K7XLhVBanqQ/exec';
 var KHOA_CONG='BCJ6KSpAJpwbip9UoTKKHbedT9JpEUWgvcYmThY4ytIYKSEl38u585HMKBHqy3OtF0qL_Lk_KrU5lqJHvM6U51M';
-var dl=null,may=null,moNgan=false,moUq=false,moMs=false,chon='',KHONG_CUNG=[[2],[3,2],[0,1],[1]];
+var dl=null,may=null,moNgan=false,moUq=false,chon='',KHONG_CUNG=[[2],[3,2],[0,1],[1]];
 try{may=localStorage.getItem('may')}catch(e){}
 if(!may){var so=new Uint32Array(4);crypto.getRandomValues(so);may=Array.prototype.map.call(so,function(x){return ('0000000'+x.toString(16)).slice(-8)}).join('');try{localStorage.setItem('may',may)}catch(e){}}
 // Cho phần chạy nền của thông báo (sw.js) biết mã máy để ghi chấm công ngay từ nút trên thông báo.
@@ -82,19 +82,6 @@ function ve(){
   // [19/12 Sếp] đã bật thông báo rồi thì ẩn nút (không còn nút 'Thử chuông')
  if(!(window.Notification&&Notification.permission==='granted')){var nut=tao('button','rong','🔔 Bật thông báo nhắc chấm công');
  nut.onclick=batThongBao;ds.appendChild(nut)}
-// [23/12 Sếp] BS Thái: danh sách đến muộn / về sớm (từ app máy xếp lịch) - tích = KHÔNG ĐỒNG Ý (ghi vào bản giải trình)
-if(dl.muonSom){
-  var ms=tao('details'),hm=tao('div','uq');ms.open=moMs;ms.ontoggle=function(){moMs=ms.open};
-  ms.appendChild(tao('summary','','⏰ Đến muộn / Về sớm ('+dl.muonSom.length+')'));
-  if(!dl.muonSom.length)hm.appendChild(tao('p','','Chưa có dòng nào (máy xếp lịch cần mở tab Đến muộn / Về sớm).'));
-  dl.muonSom.slice().reverse().forEach(function(m){
-   var nh=tao('label'),c=tao('input'),tx=tao('span','',m.ten+' · '+m.ngay+' · '+m.loai+(m.ct?' · '+m.ct:''));
-   c.type='checkbox';c.checked=!!m.kdy;tx.style.flex='1';tx.style.flexBasis='auto';
-   c.onchange=function(){bao('Đang lưu…');goi({dt:'kdy',khoa:m.k,co:c.checked})};
-   nh.appendChild(c);nh.appendChild(tx);hm.appendChild(nh)});
-  hm.appendChild(tao('p','phu','Tích ô = KHÔNG ĐỒNG Ý. Không tích = Đồng ý.'));
-  ms.appendChild(hm);ds.appendChild(ms);
- }
 if(dl.uyQuyen){
   var uq=tao('details'),hop=tao('div','uq');uq.open=moUq;uq.ontoggle=function(){moUq=uq.open};
   uq.appendChild(tao('summary','','🔑 Ủy quyền'));
@@ -132,8 +119,11 @@ function muc(i){
  nhan.appendChild(tich);nhan.appendChild(document.createTextNode('Đã chấm'));
  tich.onchange=function(){if(!tich.checked)gio.value=''};
  gio.oninput=function(){if(gio.value)tich.checked=true};
- luu.onclick=function(){bao('Đang lưu…');goi({dt:'cham',ten:cho,moc:i,da:tich.checked,gio:gio.value})};
+ // [23/12 Sếp] BS Thái: ô "Không đồng ý" gắn với từng mốc (như ô Đã chấm). Tích + Lưu -> bản giải trình ghi "Không đồng ý" cho lỗi muộn/sớm của mốc này.
+ var kd=tao('input'),nk=tao('label');kd.type='checkbox';kd.checked=!!(r&&r.kdy);
+ luu.onclick=function(){bao('Đang lưu…');var y={dt:'cham',ten:cho,moc:i,da:tich.checked,gio:gio.value};if(dl.coKdy)y.kdy=kd.checked;goi(y)};
  hang.appendChild(nhan);if(!dl.khongGio)hang.appendChild(gio);hang.appendChild(luu);
+ if(dl.coKdy){nk.appendChild(kd);nk.appendChild(document.createTextNode('Không đồng ý'));nk.style.flexBasis='100%';nk.style.color='#a33';hang.appendChild(nk)}
  the.appendChild(dau);the.appendChild(hang);return the;
 }
 // Gọi Google KHÔNG kèm tài khoản trên điện thoại (tránh lỗi "không thể mở tệp" khi máy đăng nhập nhiều tài khoản).
